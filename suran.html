@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>苏然的个人主页</title>
+<style>
+  :root { --bg: #f5f0e8; --card: #fffdf7; --text: #3a3228; --accent: #8b7355; --muted: #a09080; --danger: #8b0000; --border: #d4c8b8; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Georgia','SimSun',serif; background: var(--bg); min-height: 100vh; color: var(--text); }
+  .page { display: none; padding: 20px; max-width: 700px; margin: 0 auto; }
+  .page.active { display: block; }
+  .nav { display: flex; gap: 12px; padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; justify-content: center; flex-wrap: wrap; }
+  .nav-btn { background: none; border: none; font-size: 15px; color: var(--accent); cursor: pointer; padding: 6px 14px; border-radius: 20px; transition: all 0.2s; font-family: inherit; }
+  .nav-btn:hover, .nav-btn.active { background: var(--accent); color: #fff; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+  .avatar-wrap { text-align: center; margin-bottom: 20px; }
+  .avatar { width: 100px; height: 100px; border-radius: 50%; background: #d4c8b8; display: inline-flex; align-items: center; justify-content: center; font-size: 40px; border: 3px solid var(--accent); }
+  .name { font-size: 22px; font-weight: bold; margin-top: 10px; }
+  .bio { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .section-title { font-size: 18px; font-weight: bold; margin-bottom: 12px; color: var(--accent); border-bottom: 2px solid var(--border); padding-bottom: 6px; }
+  .memo-item { padding: 10px 0; border-bottom: 1px dashed var(--border); font-size: 14px; }
+  .memo-item:last-child { border-bottom: none; }
+  .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .photo-cell { aspect-ratio: 1; background: #e8e0d4; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 28px; cursor: pointer; transition: transform 0.2s; position: relative; overflow: hidden; }
+  .photo-cell:hover { transform: scale(1.03); }
+  .photo-cell.glitch::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(139,0,0,0.1) 2px, rgba(139,0,0,0.1) 4px); animation: glitch 0.3s infinite; }
+  @keyframes glitch { 0%,100%{opacity:0.3} 50%{opacity:0.7} }
+  .diary-list { display: flex; flex-direction: column; gap: 10px; }
+  .diary-entry { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 14px; }
+  .diary-entry:hover { border-color: var(--accent); }
+  .diary-entry.locked { opacity: 0.6; }
+  .diary-date { font-size: 13px; color: var(--muted); min-width: 90px; }
+  .diary-mood { font-size: 20px; }
+  .diary-title { font-size: 15px; flex: 1; }
+  .diary-weather { font-size: 16px; }
+  .detail-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .detail-date { font-size: 20px; font-weight: bold; }
+  .detail-meta { color: var(--muted); font-size: 13px; }
+  .detail-content { font-size: 15px; line-height: 1.8; white-space: pre-wrap; }
+  .back-btn { background: var(--accent); color: #fff; border: none; padding: 8px 18px; border-radius: 20px; cursor: pointer; margin-bottom: 16px; font-family: inherit; font-size: 14px; }
+  .corrupted { background: #1a0a0a; color: #ff4444; font-family: 'Courier New', monospace; padding: 20px; border-radius: 8px; }
+  .corrupted .detail-content { color: #ff6666; }
+  .hidden-msg { color: #8b0000; font-size: 12px; margin-top: 8px; font-style: italic; }
+  .glitch-text { position: relative; }
+  .glitch-text::before, .glitch-text::after { content: attr(data-text); position: absolute; left: 0; top: 0; width: 100%; opacity: 0.8; }
+  .glitch-text::before { color: #0ff; clip-path: inset(0 0 50% 0); transform: translateX(-2px); animation: glitch1 2s infinite; }
+  .glitch-text::after { color: #f0f; clip-path: inset(50% 0 0 0); transform: translateX(2px); animation: glitch2 2s infinite; }
+  @keyframes glitch1 { 0%,90%,100%{transform:translateX(0)} 92%{transform:translateX(-3px)} 94%{transform:translateX(3px)} }
+  @keyframes glitch2 { 0%,90%,100%{transform:translateX(0)} 91%{transform:translateX(3px)} 93%{transform:translateX(-3px)} }
+  .status-bar { text-align: center; font-size: 11px; color: var(--muted); padding: 8px; }
+  .photo-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 100; }
+  .photo-modal.active { display: flex; }
+  .photo-modal-content { background: var(--card); padding: 20px; border-radius: 12px; max-width: 400px; text-align: center; }
+  .photo-modal-emoji { font-size: 80px; margin-bottom: 12px; }
+  .photo-modal-text { font-size: 14px; color: var(--text); }
+  .photo-modal-close { margin-top: 16px; background: var(--accent); color: #fff; border: none; padding: 8px 20px; border-radius: 20px; cursor: pointer; font-family: inherit; }
+  .locked-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 24px; }
+  .scribble { color: var(--danger); font-family: 'Courier New', monospace; }
+  .repeat { animation: blink 1s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+</style>
+<base target="_blank">
+</head>
+<body>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="showPage('profile')">个人简介</button>
+  <button class="nav-btn" onclick="showPage('photos')">照片记录</button>
+  <button class="nav-btn" onclick="showPage('memo')">备忘录</button>
+  <button class="nav-btn" onclick="showPage('diary')">我的日记</button>
+</div>
+
+<!-- 个人简介 -->
+<div id="profile" class="page active">
+  <div class="card">
+    <div class="avatar-wrap">
+      <div class="avatar">👤</div>
+      <div class="name">苏然</div>
+      <div class="bio">高三(7)班 | 17岁 | 喜欢写日记、拍照、发呆</div>
+    </div>
+    <div class="section-title">关于我</div>
+    <p style="font-size:14px;line-height:1.8;color:var(--text);">
+      大家好，我是苏然。平时喜欢记录生活中的小事，觉得每一天都值得被记住。<br><br>
+      我喜欢在午后的教室里写日记，喜欢放学路上拍天空的颜色，喜欢把开心的事写在备忘录里。<br><br>
+      虽然有时候会觉得有点孤单，但我相信世界上还是有很多美好的事情的。🌸
+    </p>
+    <div style="margin-top:16px;padding:12px;background:#faf6f0;border-radius:8px;font-size:13px;color:var(--muted);">
+      📍 最后登录：2026年6月5日 23:47<br>
+      💬 状态：准备高考，加油！
+    </div>
+  </div>
+</div>
+
+<!-- 照片记录 -->
+<div id="photos" class="page">
+  <div class="card">
+    <div class="section-title">照片记录</div>
+    <div class="photo-grid">
+      <div class="photo-cell" onclick="openPhoto(this, '教室窗外的晚霞，那天心情很好。', false)">🌅</div>
+      <div class="photo-cell" onclick="openPhoto(this, '和同桌在食堂吃的麻辣烫，辣到流泪但很开心。', false)">🍜</div>
+      <div class="photo-cell" onclick="openPhoto(this, '图书馆的角落，我最喜欢的地方。', false)">📚</div>
+      <div class="photo-cell" onclick="openPhoto(this, '运动会那天，虽然没拿到名次但跑完了全程。', false)">🏃</div>
+      <div class="photo-cell glitch" onclick="openPhoto(this, '......照片损坏了......', true)">📷</div>
+      <div class="photo-cell" onclick="openPhoto(this, '生日那天妈妈做的蛋糕，虽然她说下次考好点。', false)">🎂</div>
+      <div class="photo-cell glitch" onclick="openPhoto(this, '......无法读取......', true)">📷</div>
+      <div class="photo-cell" onclick="openPhoto(this, '放学路上的小猫，它好像认识我了。', false)">🐱</div>
+      <div class="photo-cell" style="position:relative;" onclick="openPhoto(this, '......照片内容已被覆盖......', true)">
+        <div style="font-size:28px;">📷</div>
+        <div class="locked-overlay">🔒</div>
+      </div>
+    </div>
+    <div class="hidden-msg" style="display:none;" id="photo-hidden">
+      有些照片...好像不是我拍的...
+    </div>
+  </div>
+</div>
+
+<!-- 备忘录 -->
+<div id="memo" class="page">
+  <div class="card">
+    <div class="section-title">备忘录</div>
+    <div class="memo-item">📝 3月12日 — 记得带数学错题本，下周要检查</div>
+    <div class="memo-item">📝 4月5日 — 小雯生日，准备一张贺卡</div>
+    <div class="memo-item">📝 4月20日 — 模拟考排名掉了15名，要更努力</div>
+    <div class="memo-item">📝 5月1日 — 妈妈说我总是想太多，也许她是对的</div>
+    <div class="memo-item">📝 5月8日 — 流动红旗！全班都很开心，我也很开心</div>
+    <div class="memo-item" style="color:var(--danger);">📝 5月15日 — 她们又在背后说我了，我听到了</div>
+    <div class="memo-item" style="color:var(--danger);">📝 5月22日 — 爸爸说我哭了一个上午是"矫情"</div>
+    <div class="memo-item" style="color:var(--danger);font-family:'Courier New',monospace;">📝 6月1日 — 没有人会在乎的 没有人会在乎的 没有人会在乎的</div>
+    <div class="memo-item" style="color:#8b0000;background:#fff0f0;padding:10px;border-radius:6px;">
+      📝 6月5日 — <span class="glitch-text" data-text="她不会回来了">她不会回来了</span>
+    </div>
+  </div>
+</div>
+
+<!-- 日记 -->
+<div id="diary" class="page">
+  <div id="diary-list-view">
+    <div class="card">
+      <div class="section-title">我的日记</div>
+      <div class="diary-list">
+        <div class="diary-entry" onclick="openDiary(0)">
+          <span class="diary-date">2026.03.01</span>
+          <span class="diary-mood">😊</span>
+          <span class="diary-title">新学期的第一天</span>
+          <span class="diary-weather">☀️</span>
+        </div>
+        <div class="diary-entry" onclick="openDiary(1)">
+          <span class="diary-date">2026.03.15</span>
+          <span class="diary-mood">🥰</span>
+          <span class="diary-title">同桌送了我一颗糖</span>
+          <span class="diary-weather">🌤️</span>
+        </div>
+        <div class="diary-entry" onclick="openDiary(2)">
+          <span class="diary-date">2026.04.10</span>
+          <span class="diary-mood">😔</span>
+          <span class="diary-title">第一次注意到那些眼神</span>
+          <span class="diary-weather">☁️</span>
+        </div>
+        <div class="diary-entry" onclick="openDiary(3)">
+          <span class="diary-date">2026.04.28</span>
+          <span class="diary-mood">😢</span>
+          <span class="diary-title">流动红旗与沉默的掌声</span>
+          <span class="diary-weather">🌧️</span>
+        </div>
+        <div class="diary-entry" onclick="openDiary(4)">
+          <span class="diary-date">2026.05.12</span>
+          <span class="diary-mood">💔</span>
+          <span class="diary-title">哭了一个上午，没有人抬头</span>
+          <span class="diary-weather">⛈️</span>
+        </div>
+        <div class="diary-entry" onclick="openDiary(5)">
+          <span class="diary-date">2026.05.20</span>
+          <span class="diary-mood">😶</span>
+          <span class="diary-title">妈妈说是我想太多了</span>
+          <span class="diary-weather">🌫️</span>
+        </div>
+        <div class="diary-entry" onclick="openDiary(6)">
+          <span class="diary-date">2026.05.28</span>
+          <span class="diary-mood">😐</span>
+          <span class="diary-title">老师又表扬了小雯</span>
+          <span class="diary-weather">☁️</span>
+        </div>
+        <div class="diary-entry" onclick="openDiary(7)">
+          <span class="diary-date">2026.06.01</span>
+          <span class="diary-mood">😈</span>
+          <span class="diary-title" style="color:var(--danger);">她不会回来了</span>
+          <span class="diary-weather">🌑</span>
+        </div>
+        <div class="diary-entry locked" onclick="openDiary(8)">
+          <span class="diary-date">2026.06.03</span>
+          <span class="diary-mood">👁️</span>
+          <span class="diary-title" style="color:var(--danger);">■■■■■■■■</span>
+          <span class="diary-weather">🩸</span>
+        </div>
+        <div class="diary-entry locked" onclick="openDiary(9)">
+          <span class="diary-date">2026.06.05</span>
+          <span class="diary-mood">💀</span>
+          <span class="diary-title" style="color:var(--danger);">我 知 道 你 在 看</span>
+          <span class="diary-weather">🕳️</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="diary-detail-view" style="display:none;">
+    <button class="back-btn" onclick="backToList()">← 返回日记列表</button>
+    <div class="card" id="detail-card">
+      <div class="detail-header">
+        <span class="detail-date" id="detail-date"></span>
+        <span class="detail-meta" id="detail-meta"></span>
+      </div>
+      <div class="detail-content" id="detail-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 照片弹窗 -->
+<div class="photo-modal" id="photoModal" onclick="closePhoto()">
+  <div class="photo-modal-content" onclick="event.stopPropagation()">
+    <div class="photo-modal-emoji" id="modal-emoji"></div>
+    <div class="photo-modal-text" id="modal-text"></div>
+    <button class="photo-modal-close" onclick="closePhoto()">关闭</button>
+  </div>
+</div>
+
+<div class="status-bar">苏然的个人主页 © 2026 | 最后更新：2026年6月5日</div>
+
+<script>
+const diaryData = [
+  {
+    date: "2026年3月1日",
+    meta: "😊 开心 | ☀️ 晴 | 17°C",
+    content: `新学期开始了，高三的最后一个学期。
+
+今天班主任在班会上说，这是我们人生中最重要的一年。坐在我旁边的小雯偷偷给我递了一颗水果糖，说是过年从老家带回来的。糖很甜，我心里也甜甜的。
+
+放学路上看到玉兰花开了，白茫茫一片，像下雪一样。我拍了几张照片，打算洗出来贴在日记本里。
+
+虽然学习压力很大，但我觉得身边的人都很好。同桌会借我笔记，食堂阿姨每次都会多给我一勺菜，连校门口的流浪猫看到我都会跑过来蹭我的裤脚。
+
+这个世界，还是很温柔的吧。`
+  },
+  {
+    date: "2026年3月15日",
+    meta: "🥰 温暖 | 🌤️ 多云 | 15°C",
+    content: `今天数学课我有一道题没听懂，下课后正准备去问老师，同桌小雯主动过来给我讲了一遍。
+
+她说："苏然，你那么聪明，肯定一点就通的。"
+
+我鼻子有点酸。被人相信的感觉真好。
+
+晚上回家，妈妈做了我最爱吃的糖醋排骨。虽然她只是随口说了一句"多吃点，才有力气学习"，但我还是很开心。
+
+我要把这些温暖的小事都记下来。等以后老了，翻开这本日记，就会知道——我年轻的时候，被很多人温柔地对待过。`
+  },
+  {
+    date: "2026年4月10日",
+    meta: "😔 失落 | ☁️ 阴 | 13°C",
+    content: `今天发生了一件让我有点难过的事。
+
+午休的时候我去洗手间，在隔间里听到外面有人在说话。是小雯的声音，还有班长。
+
+小雯说："苏然最近好奇怪啊，整天就知道写日记，装什么文艺少女。"
+
+班长笑了："她成绩又不好，也就只能靠这些博眼球了。"
+
+我站在隔间里，手都在发抖。等她们走了我才出来，对着镜子看了很久。
+
+也许是我听错了吧。小雯那么温柔，怎么会说这种话呢？
+
+一定是我想多了。`
+  },
+  {
+    date: "2026年4月28日",
+    meta: "😢 难过 | 🌧️ 小雨 | 11°C",
+    content: `今天我们班拿到了流动红旗！全班同学都欢呼起来，我也激动得跳了起来。
+
+这是我当卫生委员以来第一次拿到红旗，我兴奋了一整天，放学铃一响就冲回家，想把这个好消息告诉妈妈。
+
+"妈！我们班拿到流动红旗了！"
+
+妈妈正在炒菜，头也没回："哦，学习成绩怎么没有好一点？"
+
+我愣在厨房门口，手里还攥着那张红旗的照片。
+
+"你上次月考排名又掉了，还有心思管这些？"
+
+我把照片默默塞回了书包。
+
+回到房间，我把红旗的照片设成了手机壁纸。至少，我自己知道这有多不容易。`
+  },
+  {
+    date: "2026年5月12日",
+    meta: "💔 心碎 | ⛈️ 暴雨 | 10°C",
+    content: `今天是我这辈子最漫长的一天。
+
+早上进教室的时候，小雯和班长正在聊天。我走过去想打招呼，她们突然就不说话了，然后一起看了我一眼，笑了一下。
+
+那种笑。不是善意的笑。
+
+第一节课是语文课，我趴在桌上，眼泪怎么都止不住。我就那样哭了一个上午，从第一节课哭到第四节课。
+
+没有人问我怎么了。
+
+小雯坐在我旁边，一直在和后面的同学传纸条，偶尔看我一眼，然后低下头继续写。
+
+中午我去找班主任，说我想换座位。班主任说："快高考了，别折腾了。你成绩本来就一般，心思多放在学习上。"
+
+下午放学，我在走廊里又听到小雯的声音："她今天哭了一个上午，笑死我了，跟演电视剧似的。"
+
+原来不是我想多了。`
+  },
+  {
+    date: "2026年5月20日",
+    meta: "😶 麻木 | 🌫️ 雾 | 12°C",
+    content: `周末回家，我终于鼓起勇气跟爸妈说了学校的事。
+
+我说小雯在背后说我坏话，说班长也一起，说我在班里被孤立了。
+
+爸爸放下报纸，皱着眉说："一个巴掌拍不响，你是不是哪里惹到人家了？"
+
+妈妈说："小雯那孩子我见过，挺乖的，是不是你想太多了？高中生压力大，容易疑神疑鬼。"
+
+我说："我没有想多，我亲耳听到的。"
+
+妈妈叹了口气："苏然，你不能总是把责任推到别人身上。你要反思一下自己。"
+
+我回到房间，把门关上。
+
+原来连最亲的人，也不会站在我这边。`
+  },
+  {
+    date: "2026年5月28日",
+    meta: "😐 空洞 | ☁️ 阴 | 14°C",
+    content: `今天的班会课，老师表扬了小雯。
+
+说她这次模拟考进步很大，说她性格开朗，说她"像个小太阳一样温暖身边的人"。
+
+小雯站起来，笑着说："谢谢老师，我会继续努力的~"
+
+全班鼓掌。我也鼓掌了。
+
+下课后，老师经过我身边，停了一下，说："苏然，你多跟小雯学学，别整天闷着头。"
+
+我点点头。
+
+小雯嘴甜，成绩好，老师当然喜欢她。
+
+我只是个成绩一般、不爱说话、还"想太多"的人。
+
+谁会喜欢我呢？`
+  },
+  {
+    date: "2026年6月1日",
+    meta: "😈 平静 | 🌑 无月 | ???",
+    content: `她不会回来了。
+
+她不会回来了。
+
+她不会回来了。
+
+她不会回来了。
+
+她不会回来了。
+
+她不会回来了。
+
+她不会回来了。
+
+她不会回来了。
+
+她不会回来了。
+
+她不会回来了。
+
+她不会回来了。
+
+她不会回来了。
+
+她不会回来了。
+
+她不会回来了。
+
+她不会回来了。
+
+但我会替她写完这本日记。`
+  },
+  {
+    date: "2026年6月3日",
+    meta: "👁️ 注视 | 🩸 血红 | ？？？",
+    content: `你找到这里了。
+
+很好。
+
+你以为这是一个普通的女生的博客吗？
+
+你以为那些"朋友"、"老师"、"父母"只是"不够关心"吗？
+
+不。
+
+他们是凶手。
+
+每一个冷漠的眼神，每一句"你想多了"，每一次在她哭的时候假装没看见——
+
+都是一把刀。
+
+她消失了。在高考前。
+
+没有人知道她去了哪里。
+
+但她的日记还在更新。
+
+因为我在写。
+
+我会替她记住所有的恨。
+
+👁️ 我在看着你。`
+  },
+  {
+    date: "2026年6月5日",
+    meta: "💀 终结 | 🕳️ 深渊 | ？？？",
+    content: `苏然于2026年6月5日失踪。
+
+高考前三天。
+
+她的父母报了案，但警方没有找到任何线索。
+
+她的同学说她"最近怪怪的"，她的老师说"快高考了别分心"，她的父母说"肯定是压力太大跑出去散心了"。
+
+没有人真正找过她。
+
+但这个博客还在更新。
+
+备忘录里还在添加新的条目。
+
+照片里出现了不属于她的视角。
+
+日记里出现了不属于她的笔迹。
+
+如果你正在读这段文字——
+
+说明你已经看到了最后。
+
+你知道发生了什么。
+
+你知道是谁在写这些。
+
+👁️
+
+我一直在等一个愿意看到真相的人。
+
+现在，你看到了。
+
+你逃不掉了。`
+  }
+];
+
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  if (pageId === 'diary') {
+    document.getElementById('diary-list-view').style.display = 'block';
+    document.getElementById('diary-detail-view').style.display = 'none';
+  }
+}
+
+function openDiary(index) {
+  const data = diaryData[index];
+  document.getElementById('diary-list-view').style.display = 'none';
+  document.getElementById('diary-detail-view').style.display = 'block';
+  document.getElementById('detail-date').textContent = data.date;
+  document.getElementById('detail-meta').textContent = data.meta;
+  document.getElementById('detail-content').textContent = data.content;
+
+  const card = document.getElementById('detail-card');
+  if (index >= 8) {
+    card.classList.add('corrupted');
+  } else {
+    card.classList.remove('corrupted');
+  }
+}
+
+function backToList() {
+  document.getElementById('diary-list-view').style.display = 'block';
+  document.getElementById('diary-detail-view').style.display = 'none';
+}
+
+function openPhoto(el, text, isGlitch) {
+  document.getElementById('modal-emoji').textContent = el.querySelector('div') ? el.querySelector('div').textContent : el.textContent;
+  document.getElementById('modal-text').textContent = text;
+  document.getElementById('photoModal').classList.add('active');
+  if (isGlitch) {
+    document.getElementById('photo-hidden').style.display = 'block';
+  }
+}
+
+function closePhoto() {
+  document.getElementById('photoModal').classList.remove('active');
+}
+</script>
+
+</body>
+</html>
